@@ -650,3 +650,97 @@ a {
     transition: none !important;
   }
 }
+
+
+/* MOBILE OVERFLOW FIX */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+img {
+  max-width: 100%;
+}
+
+/* Hero layout */
+.hero,
+.hero-content,
+.hero-visual {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.hero-visual {
+  width: 100%;
+}
+
+/* Hero footer */
+.hero-footer {
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  max-width: 100%;
+}
+
+.hero-footer span {
+  max-width: 100%;
+}
+
+/* Ticker */
+.ticker {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.ticker > div {
+  display: inline-block;
+  width: max-content;
+  animation: ticker-move 22s linear infinite;
+}
+
+@keyframes ticker-move {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* Mobile event cards */
+@media (max-width: 600px) {
+  .event-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .event-image,
+  .large-card .event-image {
+    height: 260px;
+  }
+
+  .hero-footer {
+    justify-content: space-between;
+  }
+
+  .upcoming-section,
+  .about-section,
+  .footer {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .upcoming-content,
+  .about-content {
+    min-width: 0;
+  }
+
+  .upcoming-art {
+    max-width: 100%;
+  }
+}
