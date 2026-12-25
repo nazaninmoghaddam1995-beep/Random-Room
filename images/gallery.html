@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>گالری ایونت‌ها | Random Room</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700;800&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .gallery { columns: 3 220px; column-gap: 14px; }
+  .gallery button { display: block; width: 100%; margin: 0 0 14px; padding: 0; border: 0; background: var(--lavender); cursor: pointer; break-inside: avoid; }
+  .gallery img { display: block; width: 100%; }
+  .viewer { border: 0; padding: 0; background: transparent; max-width: 94vw; }
+  .viewer::backdrop { background: #170d20e6; }
+  .viewer img { display: block; max-width: 94vw; max-height: 85vh; }
+</style>
+</head>
+<body>
+<header class="header">
+  <a class="brand" href="index.html"><span class="brand-name">RANDOM<br>ROOM</span></a>
+  <a class="nav-button" href="index.html">صفحه‌ی اصلی</a>
+</header>
+
+<main class="section">
+  <div class="section-heading"><h2>گالری <span>ایونت‌ها</span></h2></div>
+  <div class="filters" id="filters"></div>
+  <p class="sample-note" id="status" aria-live="polite"></p>
+  <div class="gallery" id="gallery"></div>
+</main>
+
+<dialog class="viewer" id="viewer"><img id="big" alt="عکس بزرگ‌شده"></dialog>
+
+<script>
+// اگر اسم پوشه‌ها را عوض کردی، اینجا هم عوض کن
+const folders = {
+  "Free-discussion-English": "گفتگوی آزاد انگلیسی",
+  "Free-discussion-Farsi": "گفتگوی آزاد فارسی",
+  "Modiriat-Bohran": "مدیریت بحران",
+  "RandomRoom-game": "بازی Random Room",
+  "True-Crime-cases": "پرونده‌های جنایی"
+};
+const user = location.hostname.split(".")[0]; // با تغییر نام کاربری هم کار می‌کند
+const gallery = document.getElementById("gallery");
+const statusText = document.getElementById("status");
+const viewer = document.getElementById("viewer");
+const cache = {};
+let current;
+
+async function show(folder, button) {
+  current = folder;
+  document.querySelectorAll(".filter").forEach(b => b.classList.toggle("active", b === button));
+  gallery.textContent = "";
+  statusText.textContent = "در حال بارگذاری…";
+  try {
+    if (!cache[folder]) {
+      const res = await fetch(`https://api.github.com/repos/${user}/Random-Room/contents/images/${folder}`);
+      if (!res.ok) throw res.status;
+      cache[folder] = (await res.json()).filter(f => /\.(jpe?g|png|webp|gif)$/i.test(f.name));
+    }
+    if (current !== folder) return;
+    statusText.textContent = cache[folder].length ? "" : "هنوز عکسی برای این ایونت اضافه نشده.";
+    cache[folder].forEach(file => {
+      const item = document.createElement("button");
+      const img = document.createElement("img");
+      img.src = `images/${folder}/${encodeURIComponent(file.name)}`;
+      img.alt = folders[folder];
+      img.loading = "lazy";
+      item.append(img);
+      item.onclick = () => { document.getElementById("big").src = img.src; viewer.showModal(); };
+      gallery.append(item);
+    });
+  } catch (e) {
+    if (current === folder) statusText.textContent = "عکس‌ها باز نشدند. چند دقیقه بعد دوباره امتحان کن.";
+  }
+}
+
+Object.entries(folders).forEach(([folder, label]) => {
+  const b = document.createElement("button");
+  b.className = "filter";
+  b.textContent = label;
+  b.onclick = () => show(folder, b);
+  document.getElementById("filters").append(b);
+});
+viewer.onclick = () => viewer.close();
+document.querySelector(".filter").click();
+</script>
+</body>
+</html>
